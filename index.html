@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Minimal Audio Player</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Inter,system-ui,sans-serif;
+}
+
+body{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    background:transparent;
+}
+
+.player{
+    width:340px;
+    padding:18px;
+    border-radius:20px;
+    background:rgba(255,255,255,.08);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,.12);
+}
+
+.song-info{
+    margin-bottom:14px;
+}
+
+.song-title{
+    font-size:18px;
+    font-weight:600;
+    color:#fff;
+    line-height:1.2;
+}
+
+.artist-name{
+    margin-top:4px;
+    font-size:13px;
+    font-weight:500;
+    color:#bdbdbd;
+}
+
+.controls{
+    display:flex;
+    align-items:center;
+    gap:14px;
+}
+
+button{
+    width:44px;
+    height:44px;
+    border:none;
+    border-radius:50%;
+    background:white;
+    color:black;
+    font-size:18px;
+    cursor:pointer;
+    transition:.2s ease;
+}
+
+button:hover{
+    transform:scale(1.06);
+}
+
+.progress{
+    flex:1;
+    height:5px;
+    background:rgba(255,255,255,.15);
+    border-radius:999px;
+    cursor:pointer;
+    overflow:hidden;
+}
+
+.bar{
+    width:0%;
+    height:100%;
+    background:white;
+    transition:width .1s linear;
+}
+
+.time{
+    margin-top:12px;
+    display:flex;
+    justify-content:space-between;
+    font-size:12px;
+    color:#bdbdbd;
+}
+
+audio{
+    display:none;
+}
+
+@media(prefers-color-scheme:light){
+
+.player{
+    background:rgba(255,255,255,.75);
+    border:1px solid rgba(0,0,0,.08);
+}
+
+.song-title{
+    color:#222;
+}
+
+.artist-name{
+    color:#666;
+}
+
+.progress{
+    background:#ddd;
+}
+
+.bar{
+    background:#222;
+}
+
+button{
+    background:#222;
+    color:white;
+}
+
+.time{
+    color:#666;
+}
+
+}
+</style>
+</head>
+
+<body>
+
+<div class="player">
+
+<div class="song-info">
+    <div class="song-title">Your Song Title</div>
+    <div class="artist-name">Artist Name</div>
+</div>
+
+<div class="controls">
+
+<button id="play">▶</button>
+
+<div class="progress" id="progress">
+    <div class="bar" id="bar"></div>
+</div>
+
+</div>
+
+<div class="time">
+    <span id="current">0:00</span>
+    <span id="duration">0:00</span>
+</div>
+
+<audio id="audio" loop>
+    <source src="song.mp3" type="audio/mpeg">
+</audio>
+
+</div>
+
+<script>
+const audio = document.getElementById("audio");
+const play = document.getElementById("play");
+const bar = document.getElementById("bar");
+const progress = document.getElementById("progress");
+const current = document.getElementById("current");
+const duration = document.getElementById("duration");
+
+play.onclick = () => {
+
+    if(audio.paused){
+        audio.play();
+        play.innerHTML = "❚❚";
+    }else{
+        audio.pause();
+        play.innerHTML = "▶";
+    }
+
+};
+
+audio.addEventListener("loadedmetadata", () => {
+    duration.textContent = format(audio.duration);
+});
+
+audio.addEventListener("timeupdate", () => {
+
+    const percent = (audio.currentTime / audio.duration) * 100;
+    bar.style.width = percent + "%";
+
+    current.textContent = format(audio.currentTime);
+
+});
+
+progress.onclick = (e) => {
+
+    const rect = progress.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    audio.currentTime = (x / rect.width) * audio.duration;
+
+};
+
+audio.addEventListener("ended", () => {
+    play.innerHTML = "▶";
+});
+
+function format(time){
+
+    if(isNaN(time)) return "0:00";
+
+    const mins = Math.floor(time / 60);
+    const secs = Math.floor(time % 60);
+
+    return mins + ":" + (secs < 10 ? "0" : "") + secs;
+
+}
+</script>
+
+</body>
+</html>
