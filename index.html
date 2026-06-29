@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Minimal Audio Player</title>
+<title>Music Player</title>
 
 <style>
 *{
@@ -14,69 +14,76 @@
     font-family:Inter,system-ui,sans-serif;
 }
 
+html,body{
+    background:transparent;
+    overflow:hidden;
+}
+
 body{
     display:flex;
     justify-content:center;
-    align-items:center;
-    height:100vh;
-    background:transparent;
+    align-items:flex-start;
+    padding:0;
 }
 
 .player{
-    width:340px;
-    padding:18px;
-    border-radius:20px;
-    background:rgba(255,255,255,.08);
-    backdrop-filter:blur(20px);
-    -webkit-backdrop-filter:blur(20px);
-    border:1px solid rgba(255,255,255,.12);
+    width:320px;
+    padding:12px 16px;
+    border-radius:16px;
+    background:rgba(28,28,30,.72);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,.08);
 }
 
-.song-info{
-    margin-bottom:14px;
+.info{
+    margin-bottom:10px;
 }
 
-.song-title{
-    font-size:18px;
-    font-weight:600;
+.title{
     color:#fff;
+    font-size:15px;
+    font-weight:600;
     line-height:1.2;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
 }
 
-.artist-name{
-    margin-top:4px;
-    font-size:13px;
-    font-weight:500;
-    color:#bdbdbd;
+.artist{
+    color:rgba(255,255,255,.65);
+    font-size:12px;
+    margin-top:2px;
 }
 
-.controls{
+.row{
     display:flex;
     align-items:center;
-    gap:14px;
+    gap:12px;
 }
 
-button{
-    width:44px;
-    height:44px;
+#play{
+    width:36px;
+    height:36px;
     border:none;
     border-radius:50%;
-    background:white;
-    color:black;
-    font-size:18px;
+    background:#fff;
+    color:#111;
+    font-size:14px;
     cursor:pointer;
-    transition:.2s ease;
+    flex-shrink:0;
+    transition:.2s;
 }
 
-button:hover{
-    transform:scale(1.06);
+#play:hover{
+    transform:scale(1.05);
 }
 
 .progress{
     flex:1;
-    height:5px;
-    background:rgba(255,255,255,.15);
+    height:4px;
     border-radius:999px;
+    background:rgba(255,255,255,.15);
     cursor:pointer;
     overflow:hidden;
 }
@@ -84,34 +91,35 @@ button:hover{
 .bar{
     width:0%;
     height:100%;
-    background:white;
+    background:#fff;
     transition:width .1s linear;
 }
 
 .time{
-    margin-top:12px;
+    margin-top:8px;
     display:flex;
     justify-content:space-between;
-    font-size:12px;
-    color:#bdbdbd;
+    color:rgba(255,255,255,.6);
+    font-size:11px;
 }
 
 audio{
     display:none;
 }
 
-@media(prefers-color-scheme:light){
+@media (prefers-color-scheme:light){
 
 .player{
-    background:rgba(255,255,255,.75);
+    background:rgba(255,255,255,.82);
     border:1px solid rgba(0,0,0,.08);
 }
 
-.song-title{
+.title{
     color:#222;
 }
 
-.artist-name{
+.artist,
+.time{
     color:#666;
 }
 
@@ -123,13 +131,9 @@ audio{
     background:#222;
 }
 
-button{
+#play{
     background:#222;
-    color:white;
-}
-
-.time{
-    color:#666;
+    color:#fff;
 }
 
 }
@@ -140,85 +144,82 @@ button{
 
 <div class="player">
 
-<div class="song-info">
-    <div class="song-title">Your Song Title</div>
-    <div class="artist-name">Artist Name</div>
-</div>
+    <div class="info">
+        <div class="title">The Night We Met</div>
+        <div class="artist">Lord Huron</div>
+    </div>
 
-<div class="controls">
+    <div class="row">
 
-<button id="play">▶</button>
+        <button id="play">▶</button>
 
-<div class="progress" id="progress">
-    <div class="bar" id="bar"></div>
-</div>
+        <div class="progress" id="progress">
+            <div class="bar" id="bar"></div>
+        </div>
 
-</div>
+    </div>
 
-<div class="time">
-    <span id="current">0:00</span>
-    <span id="duration">0:00</span>
-</div>
+    <div class="time">
+        <span id="current">0:00</span>
+        <span id="duration">0:00</span>
+    </div>
 
-<audio id="audio" loop>
-    <source src="song.mp3" type="audio/mpeg">
-</audio>
+    <audio id="audio" loop>
+        <source src="song.mp3" type="audio/mpeg">
+    </audio>
 
 </div>
 
 <script>
-const audio = document.getElementById("audio");
-const play = document.getElementById("play");
-const bar = document.getElementById("bar");
-const progress = document.getElementById("progress");
-const current = document.getElementById("current");
-const duration = document.getElementById("duration");
+const audio=document.getElementById("audio");
+const play=document.getElementById("play");
+const progress=document.getElementById("progress");
+const bar=document.getElementById("bar");
+const current=document.getElementById("current");
+const duration=document.getElementById("duration");
 
-play.onclick = () => {
+play.onclick=()=>{
 
     if(audio.paused){
         audio.play();
-        play.innerHTML = "❚❚";
+        play.textContent="❚❚";
     }else{
         audio.pause();
-        play.innerHTML = "▶";
+        play.textContent="▶";
     }
 
 };
 
-audio.addEventListener("loadedmetadata", () => {
-    duration.textContent = format(audio.duration);
-});
+audio.onloadedmetadata=()=>{
+    duration.textContent=format(audio.duration);
+};
 
-audio.addEventListener("timeupdate", () => {
+audio.ontimeupdate=()=>{
 
-    const percent = (audio.currentTime / audio.duration) * 100;
-    bar.style.width = percent + "%";
+    if(audio.duration){
+        bar.style.width=(audio.currentTime/audio.duration*100)+"%";
+    }
 
-    current.textContent = format(audio.currentTime);
-
-});
-
-progress.onclick = (e) => {
-
-    const rect = progress.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    audio.currentTime = (x / rect.width) * audio.duration;
+    current.textContent=format(audio.currentTime);
 
 };
 
-audio.addEventListener("ended", () => {
-    play.innerHTML = "▶";
-});
+progress.onclick=(e)=>{
+
+    const rect=progress.getBoundingClientRect();
+
+    audio.currentTime=((e.clientX-rect.left)/rect.width)*audio.duration;
+
+};
 
 function format(time){
 
     if(isNaN(time)) return "0:00";
 
-    const mins = Math.floor(time / 60);
-    const secs = Math.floor(time % 60);
+    const m=Math.floor(time/60);
+    const s=Math.floor(time%60);
 
-    return mins + ":" + (secs < 10 ? "0" : "") + secs;
+    return `${m}:${s<10?"0":""}${s}`;
 
 }
 </script>
